@@ -1,0 +1,42 @@
+# -*- tcl -*-
+# Tcl package index file.
+#
+# TEA builds two libraries with different names, one per Tcl generation:
+#
+#     libhello1.0.so           Tcl 8.6      hello10.dll        (Windows)
+#     libtcl9hello1.0.so       Tcl 9.0      tcl9hello10.dll    (Windows)
+#
+# Both can be installed into the same directory. This file picks at load time,
+# so one installation serves both interpreters.
+#
+#
+# THE THIRD ARGUMENT TO `load` IS THE PREFIX. NAME IT, AND CAPITALISE IT.
+#
+# It is how Tcl builds the name of the init function it looks for. Two separate
+# traps live here.
+#
+# 1. Capitalisation. Tcl 8.6 capitalises a lowercase prefix for you; Tcl 9 takes
+#    it literally:
+#
+#        load ... hello    ->  8.6: finds Hello_Init    9.0: seeks hello_Init, fails
+#        load ... Hello    ->  both find Hello_Init
+#
+# 2. Omitting it. If no prefix is given, Tcl derives one from the file name --
+#    and stops at the first character that is not a letter:
+#
+#        libhello1.0.so    ->  Hello_Init     correct, by luck
+#        libmd5x1.0.so     ->  Md_Init        wrong: it stopped at the 5
+#
+#    It works for a package whose name is purely alphabetic, and quietly breaks
+#    for md5, sha256, base64 -- the failure appears only when someone renames
+#    the package, long after the index was written.
+#
+# So: name the prefix, capitalised. Both problems disappear.
+
+if {[package vsatisfies [package provide Tcl] 9.0-]} {
+    package ifneeded @PACKAGE_NAME@ @PACKAGE_VERSION@ \
+        [list load [file join $dir @PKG_LIB_FILE9@] Hello]
+} else {
+    package ifneeded @PACKAGE_NAME@ @PACKAGE_VERSION@ \
+        [list load [file join $dir @PKG_LIB_FILE8@] Hello]
+}

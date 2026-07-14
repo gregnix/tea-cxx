@@ -1,0 +1,36 @@
+# basic.test -- the C++ extension does what a C one would.
+
+package require tcltest 2.2
+namespace import ::tcltest::*
+
+package require hello
+
+test load-1.1 {the package loads and reports its version} -body {
+    package provide hello
+} -result 1.0
+
+test load-1.2 {the command exists} -body {
+    llength [info commands ::hello::greet]
+} -result 1
+
+test greet-1.1 {a static class method serves as the command procedure} -body {
+    hello::greet Tcl
+} -result {Hallo, Tcl!}
+
+test greet-1.2 {the instance travels in the ClientData, so state survives} -body {
+    list [hello::greet A] [hello::greet B]
+} -result {{Hallo, A!} {Hallo, B!}}
+
+test greet-2.1 {wrong number of arguments} -body {
+    hello::greet
+} -returnCodes error -result {wrong # args: should be "hello::greet name"}
+
+test greet-2.2 {too many arguments} -body {
+    hello::greet one two
+} -returnCodes error -result {wrong # args: should be "hello::greet name"}
+
+test greet-3.1 {std::string round-trips through Tcl_NewStringObj} -body {
+    string length [hello::greet [string repeat x 100]]
+} -result 108
+
+cleanupTests

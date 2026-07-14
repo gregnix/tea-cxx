@@ -1,0 +1,30 @@
+# Von configure erzeugt
+/Makefile
+/pkgIndex.tcl
+config.status
+config.log
+config.cache
+autom4te.cache/
+
+# Uebersetzungsergebnisse
+*.o
+*.so
+*.dylib
+*.dll
+*.a
+*.lib
+*.exp
+*.pdb
+
+# Testlauf
+tests/*.result
+configure~
+
+# nmake / MSVC
+win/Release*/
+win/Debug*/
+win/*.obj
+win/*.exp
+win/*.pdb
+win/*.ilk
+win/nmakehlp.exe

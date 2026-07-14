@@ -1,0 +1,53 @@
+#------------------------------------------------------------- -*- makefile -*-
+# makefile.vc --
+#
+#	Microsoft Visual C++ makefile for hello, the C++ example extension.
+#
+#	nmake -f makefile.vc INSTALLDIR=C:\Tcl9.0.4
+#	nmake -f makefile.vc INSTALLDIR=C:\Tcl9.0.4 test
+#	nmake -f makefile.vc INSTALLDIR=C:\Tcl9.0.4 install
+#
+#	The only thing here that is not ordinary TEA is that the source is
+#	.cpp rather than .c -- and that alone requires a patched rules.vc.
+#	See the note at the top of win/rules.vc.
+#
+#	cl compiles C++ by file extension, and link.exe reads the runtime
+#	directive that cl embeds in the object file. So on MSVC there is
+#	nothing to decide: no driver to swap, no -lstdc++ to add. The whole
+#	problem is the missing inference rule.
+#
+# Copyright (c) 2026 Gregor Ebbing
+# Distributed under the same terms as tclconfig; see tclconfig/license.terms.
+#------------------------------------------------------------------------------
+
+PROJECT = hello
+
+!include "rules-ext.vc"
+
+PRJ_OBJS = \
+	$(TMP_DIR)\hello.obj
+
+PRJ_DEFINES = \
+	-D_CRT_SECURE_NO_DEPRECATE \
+	-D_CRT_NONSTDC_NO_DEPRECATE
+
+!include "$(_RULESDIR)\targets.vc"
+
+# default-pkgindex-tea, not default-pkgindex.
+#
+# The latter writes the package index itself, and emits the load command WITHOUT
+# a prefix:
+#
+#     package ifneeded hello 1.0 [list load [file join $dir tcl9hello10.dll]]
+#
+# Tcl then derives the init function name from the file name -- and stops at the
+# first character that is not a letter. For "hello" that yields Hello_Init and
+# works. For a package named md5, sha256 or base64 it does not:
+#
+#     libmd5x1.0.so  ->  Md_Init        wrong: it stopped at the 5
+#
+# default-pkgindex-tea instead substitutes into ../pkgIndex.tcl.in, which names
+# the prefix explicitly. Same index on every platform, and no reliance on a
+# heuristic that happens to work for this package's name.
+
+pkgindex: default-pkgindex-tea
